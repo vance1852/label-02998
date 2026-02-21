@@ -70,6 +70,8 @@ const searchKeyword = ref('')
 const handleSearch = () => {
   if (searchKeyword.value.trim()) {
     router.push({ path: '/search', query: { keyword: searchKeyword.value } })
+  } else {
+    router.push('/')
   }
 }
 </script>
