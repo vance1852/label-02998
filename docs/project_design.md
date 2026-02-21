@@ -16,7 +16,6 @@ flowchart TD
         B --> E[Spring Boot API]
         D --> E
         E --> F[MySQL 8.0]
-        E --> G[Redis Cache]
     end
     
     subgraph 安全层

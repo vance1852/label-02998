@@ -21,10 +21,8 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 mybatis-plus:
-  mapper-locations: classpath:/mapper/*.xml
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     db-config:
       id-type: auto
@@ -33,9 +31,9 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 jwt:
-  secret: recipe-app-secret-key-2024-very-long-secret-key-for-jwt-token
+  secret: ${JWT_SECRET:recipe-app-secret-key-2024-very-long-secret-key-for-jwt-token}
   expiration: 86400000
 
 logging:
   level:
-    com.recipe: debug
+    com.recipe: info

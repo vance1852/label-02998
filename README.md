@@ -14,7 +14,7 @@
 # 构建并启动所有服务（首次需要 --build）
 docker-compose up --build -d
 
-# 初始化菜谱数据（10道来自下厨房的真实菜谱）
+# 初始化菜谱数据（10道菜谱，封面图片来自 Unsplash）
 pip install requests
 python backend/seed.py
 

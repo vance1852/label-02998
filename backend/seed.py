@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""菜谱数据初始化 - 数据来源: 下厨房 (xiachufang.com)"""
+"""菜谱数据初始化 - 菜谱文案参考下厨房 (xiachufang.com)，封面图片来自 Unsplash"""
 import os, sys, time, random, requests, mysql.connector
 sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
