@@ -63,6 +63,10 @@ export const getComments = (recipeId, params) => api.get(`/comment/recipe/${reci
 export const createComment = data => api.post('/comment', data)
 export const deleteComment = id => api.delete(`/comment/${id}`)
 
+// Rating
+export const rateRecipe = data => api.post('/rating', data)
+export const getUserRating = recipeId => api.get(`/rating/${recipeId}`)
+
 // User
 export const getProfile = id => api.get(`/user/profile/${id}`)
 export const updateProfile = data => api.put('/user/profile', data)

@@ -19,6 +19,8 @@ public class Recipe {
     private Integer cookTime;
     private Integer viewCount;
     private Integer favoriteCount;
+    private java.math.BigDecimal avgRating;
+    private Integer ratingCount;
     private Integer status; // 0下架 1正常 2待审核
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -35,4 +37,6 @@ public class Recipe {
     private Boolean isFavorited;
     @TableField(exist = false)
     private Integer commentCount;
+    @TableField(exist = false)
+    private Integer userRating;
 }
