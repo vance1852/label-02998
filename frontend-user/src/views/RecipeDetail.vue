@@ -16,6 +16,10 @@
             <span class="meta-item"><FireOutlined /> {{ recipe.difficulty }}</span>
             <span class="meta-item"><EyeOutlined /> {{ recipe.viewCount }}浏览</span>
             <span class="meta-item"><HeartOutlined /> {{ recipe.favoriteCount }}收藏</span>
+            <span class="meta-item">
+              <StarFilled style="color: #faad14" /> 
+              {{ recipe.ratingAvg || 0 }}分 ({{ recipe.ratingCount }}人评价)
+            </span>
           </div>
           
           <div class="actions">
@@ -27,6 +31,24 @@
             >
               {{ recipe.isFavorited ? '已收藏' : '收藏' }}
             </a-button>
+            
+            <div class="rating-wrapper" v-if="userStore.isLoggedIn()">
+              <span class="rating-label">给这道菜评分：</span>
+              <span class="stars">
+                <StarFilled
+                  v-for="i in 5"
+                  :key="i"
+                  :class="{ active: currentRating >= i, interactive: true }"
+                  @mouseenter="hoverRating = i"
+                  @mouseleave="hoverRating = 0"
+                  @click="handleRating(i)"
+                />
+              </span>
+              <span class="rating-tip" v-if="recipe.userRating">您已打{{ recipe.userRating }}星</span>
+            </div>
+            <div class="rating-wrapper" v-else>
+              <router-link to="/login" class="login-tip-link">登录后评分</router-link>
+            </div>
           </div>
           
           <div class="author-info" v-if="recipe.author">
@@ -108,7 +130,7 @@
 </template>
 
 <script setup>
-import { ref, h, onMounted } from 'vue'
+import { ref, h, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import {
@@ -116,9 +138,10 @@ import {
   FireOutlined,
   EyeOutlined,
   HeartOutlined,
-  HeartFilled
+  HeartFilled,
+  StarFilled
 } from '@ant-design/icons-vue'
-import { getRecipe, addFavorite, removeFavorite, getComments, createComment } from '../api'
+import { getRecipe, addFavorite, removeFavorite, getComments, createComment, submitRating as submitRatingApi } from '../api'
 import { useUserStore } from '../stores/user'
 
 const route = useRoute()
@@ -129,6 +152,12 @@ const comments = ref([])
 const commentContent = ref('')
 const favoriteLoading = ref(false)
 const commentLoading = ref(false)
+const hoverRating = ref(0)
+const ratingLoading = ref(false)
+
+const currentRating = computed(() => {
+  return hoverRating.value || recipe.value?.userRating || 0
+})
 
 const loadRecipe = async () => {
   recipe.value = await getRecipe(route.params.id)
@@ -181,6 +210,21 @@ const submitComment = async () => {
     message.success('评论成功')
   } finally {
     commentLoading.value = false
+  }
+}
+
+const handleRating = async (score) => {
+  if (ratingLoading.value) return
+  
+  ratingLoading.value = true
+  try {
+    await submitRatingApi(recipe.value.id, score)
+    recipe.value.userRating = score
+    
+    await loadRecipe()
+    message.success('评分成功')
+  } finally {
+    ratingLoading.value = false
   }
 }
 
@@ -265,6 +309,55 @@ onMounted(() => {
 
 .actions {
   margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.rating-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rating-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+}
+
+.stars :deep(.anticon) {
+  font-size: 20px;
+  color: #d9d9d9;
+  transition: all 0.2s;
+  
+  &.active {
+    color: #faad14;
+  }
+  
+  &.interactive {
+    cursor: pointer;
+    
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+}
+
+.rating-tip {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: 4px;
+}
+
+.login-tip-link {
+  color: var(--primary-color);
+  font-size: 14px;
 }
 
 .author-info {

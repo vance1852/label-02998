@@ -50,14 +50,18 @@ public class AdminService {
         log.info("更新用户状态: userId={}, status={}", id, status);
     }
 
-    public PageResult<Recipe> recipeList(int page, int size, String keyword, Integer status) {
-        Page<Recipe> pageResult = recipeMapper.selectPage(
-            new Page<>(page, size),
-            new LambdaQueryWrapper<Recipe>()
-                .like(StringUtils.hasText(keyword), Recipe::getTitle, keyword)
-                .eq(status != null, Recipe::getStatus, status)
-                .orderByDesc(Recipe::getCreatedAt)
-        );
+    public PageResult<Recipe> recipeList(int page, int size, String keyword, Integer status, String sortBy) {
+        LambdaQueryWrapper<Recipe> wrapper = new LambdaQueryWrapper<Recipe>()
+            .like(StringUtils.hasText(keyword), Recipe::getTitle, keyword)
+            .eq(status != null, Recipe::getStatus, status);
+        
+        if ("rating".equals(sortBy)) {
+            wrapper.orderByDesc(Recipe::getRatingAvg);
+        } else {
+            wrapper.orderByDesc(Recipe::getCreatedAt);
+        }
+        
+        Page<Recipe> pageResult = recipeMapper.selectPage(new Page<>(page, size), wrapper);
         
         pageResult.getRecords().forEach(r -> {
             r.setAuthor(userMapper.selectById(r.getUserId()));
