@@ -8,6 +8,7 @@ import com.recipe.dto.RecipeDTO;
 import com.recipe.entity.*;
 import com.recipe.mapper.*;
 import com.recipe.util.UserContext;
+import com.recipe.entity.Rating;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class RecipeService {
     private final CategoryMapper categoryMapper;
     private final FavoriteMapper favoriteMapper;
     private final CommentMapper commentMapper;
+    private final RatingMapper ratingMapper;
 
     public PageResult<Recipe> list(int page, int size, Long categoryId, String keyword) {
         LambdaQueryWrapper<Recipe> wrapper = new LambdaQueryWrapper<Recipe>()
@@ -204,6 +206,13 @@ public class RecipeService {
                     .eq(Favorite::getUserId, userId)
                     .eq(Favorite::getRecipeId, recipe.getId())
             ) > 0);
+            
+            Rating userRating = ratingMapper.selectOne(
+                new LambdaQueryWrapper<Rating>()
+                    .eq(Rating::getUserId, userId)
+                    .eq(Rating::getRecipeId, recipe.getId())
+            );
+            recipe.setUserRating(userRating != null ? userRating.getScore() : null);
         }
     }
 }
