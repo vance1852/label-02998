@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS `recipe` (
     `cook_time` INT DEFAULT 30 COMMENT '烹饪时间(分钟)',
     `view_count` INT DEFAULT 0 COMMENT '浏览量',
     `favorite_count` INT DEFAULT 0 COMMENT '收藏数',
+    `rating_avg` DECIMAL(3,1) DEFAULT 0 COMMENT '平均评分',
+    `rating_count` INT DEFAULT 0 COMMENT '评分人数',
     `status` TINYINT DEFAULT 1 COMMENT '状态:0下架,1正常,2待审核',
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -79,6 +81,18 @@ CREATE TABLE IF NOT EXISTS `favorite` (
     UNIQUE INDEX `idx_user_recipe` (`user_id`, `recipe_id`),
     INDEX `idx_recipe_id` (`recipe_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='收藏表';
+
+-- 评分表
+CREATE TABLE IF NOT EXISTS `rating` (
+    `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `recipe_id` BIGINT NOT NULL COMMENT '菜谱ID',
+    `score` TINYINT NOT NULL COMMENT '评分:1-5星',
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE INDEX `idx_user_recipe` (`user_id`, `recipe_id`),
+    INDEX `idx_recipe_id` (`recipe_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评分表';
 
 -- 评论表
 CREATE TABLE IF NOT EXISTS `comment` (

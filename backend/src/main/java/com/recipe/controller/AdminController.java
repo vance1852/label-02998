@@ -52,9 +52,11 @@ public class AdminController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Integer status) {
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortOrder) {
         checkAdmin();
-        return Result.success(adminService.recipeList(page, size, keyword, status));
+        return Result.success(adminService.recipeList(page, size, keyword, status, sortBy, sortOrder));
     }
 
     @PutMapping("/recipe/{id}/status")

@@ -6,6 +6,7 @@
       <div class="stats">
         <span><EyeOutlined /> {{ recipe.viewCount }}</span>
         <span><HeartOutlined /> {{ recipe.favoriteCount }}</span>
+        <span class="rating" v-if="recipe.ratingAvg > 0"><StarFilled /> {{ recipe.ratingAvg }}</span>
       </div>
     </div>
     <div class="content">
@@ -27,7 +28,7 @@
 </template>
 
 <script setup>
-import { EyeOutlined, HeartOutlined } from '@ant-design/icons-vue'
+import { EyeOutlined, HeartOutlined, StarFilled } from '@ant-design/icons-vue'
 
 defineProps({
   recipe: {
@@ -75,6 +76,10 @@ defineProps({
     gap: 12px;
     color: white;
     font-size: 12px;
+  }
+
+  .rating {
+    color: #faad14;
   }
 }
 
