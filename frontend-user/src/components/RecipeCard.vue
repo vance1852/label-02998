@@ -10,6 +10,12 @@
     </div>
     <div class="content">
       <h3 class="title">{{ recipe.title }}</h3>
+      <div class="rating" v-if="recipe.ratingCount > 0">
+        <span class="stars">
+          <StarFilled v-for="i in 5" :key="i" :class="{ filled: i <= Math.round(recipe.avgRating) }" />
+        </span>
+        <span class="rating-text">{{ recipe.avgRating?.toFixed(1) }} ({{ recipe.ratingCount }})</span>
+      </div>
       <div class="meta">
         <div class="author" v-if="recipe.author">
           <a-avatar :src="recipe.author.avatar" :size="20">
@@ -27,7 +33,7 @@
 </template>
 
 <script setup>
-import { EyeOutlined, HeartOutlined } from '@ant-design/icons-vue'
+import { EyeOutlined, HeartOutlined, StarFilled } from '@ant-design/icons-vue'
 
 defineProps({
   recipe: {
@@ -99,6 +105,32 @@ defineProps({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  
+  .stars {
+    display: flex;
+    gap: 2px;
+    
+    svg {
+      font-size: 14px;
+      color: #ddd;
+      
+      &.filled {
+        color: #ffc107;
+      }
+    }
+  }
+  
+  .rating-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
 }
 
 .meta {

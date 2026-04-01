@@ -16,6 +16,10 @@
         <a-select-option :value="0">下架</a-select-option>
         <a-select-option :value="2">待审核</a-select-option>
       </a-select>
+      <a-select v-model:value="sortBy" style="width: 140px" @change="loadRecipes" allowClear placeholder="排序方式">
+        <a-select-option value="">默认排序</a-select-option>
+        <a-select-option value="rating">按评分排序</a-select-option>
+      </a-select>
     </div>
     
     <a-table :dataSource="recipes" :columns="columns" :pagination="pagination" @change="handleTableChange" rowKey="id" :scroll="{ x: 'max-content' }">
@@ -29,6 +33,13 @@
         </template>
         <template v-if="column.key === 'category'">
           {{ record.category?.name }}
+        </template>
+        <template v-if="column.key === 'rating'">
+          <div v-if="record.ratingCount > 0">
+            <span style="color: #ffc107; font-weight: 500">{{ record.avgRating?.toFixed(1) }}</span>
+            <span style="color: #999; font-size: 12px">({{ record.ratingCount }})</span>
+          </div>
+          <span v-else style="color: #999">-</span>
         </template>
         <template v-if="column.key === 'status'">
           <a-tag :color="statusColors[record.status]">
@@ -54,6 +65,7 @@ import { getRecipes, updateRecipeStatus } from '../api'
 const recipes = ref([])
 const keyword = ref('')
 const statusFilter = ref(null)
+const sortBy = ref('')
 const pagination = ref({ current: 1, pageSize: 10, total: 0 })
 
 const statusTexts = { 0: '下架', 1: '正常', 2: '待审核' }
@@ -66,6 +78,7 @@ const columns = [
   { title: '分类', key: 'category', width: 80, align: 'center' },
   { title: '浏览', dataIndex: 'viewCount', width: 70, align: 'center' },
   { title: '收藏', dataIndex: 'favoriteCount', width: 70, align: 'center' },
+  { title: '评分', key: 'rating', width: 100, align: 'center' },
   { title: '状态', key: 'status', width: 80, align: 'center' },
   { title: '操作', key: 'action', width: 80, align: 'center' }
 ]
@@ -75,7 +88,8 @@ const loadRecipes = async () => {
     page: pagination.value.current,
     size: pagination.value.pageSize,
     keyword: keyword.value,
-    status: statusFilter.value
+    status: statusFilter.value,
+    sortBy: sortBy.value
   })
   recipes.value = res.records
   pagination.value.total = res.total
